@@ -1,0 +1,168 @@
+<!-- Footer Fragment -->
+<footer th:fragment="footer" class="footer bg-dark text-light py-5 mt-5">
+    <div class="container">
+        <div class="row">
+            <!-- Columna Principal - Zync Gaming -->
+            <div class="col-lg-4 col-md-6 mb-4">
+                <div class="footer-brand mb-3">
+                    <h4 class="fw-bold">
+                        <i class="bi bi-controller me-2 text-primary"></i>
+                        Zync Gaming
+                    </h4>
+                    <p class="text-muted mb-3">
+                        La red social definitiva para gamers. Conecta, comparte y descubre el mundo gaming como nunca antes.
+                    </p>
+                </div>
+                
+                <!-- Redes Sociales -->
+                <div class="social-links">
+                    <h6 class="text-uppercase fw-semibold mb-3">Síguenos</h6>
+                    <div class="d-flex gap-3">
+                        <a href="#" class="social-link" title="Discord">
+                            <i class="bi bi-discord"></i>
+                        </a>
+                        <a href="#" class="social-link" title="Twitch">
+                            <i class="bi bi-twitch"></i>
+                        </a>
+                        <a href="#" class="social-link" title="YouTube">
+                            <i class="bi bi-youtube"></i>
+                        </a>
+                        <a href="#" class="social-link" title="Twitter">
+                            <i class="bi bi-twitter"></i>
+                        </a>
+                        <a href="#" class="social-link" title="Instagram">
+                            <i class="bi bi-instagram"></i>
+                        </a>
+                        <a href="#" class="social-link" title="TikTok">
+                            <i class="bi bi-tiktok"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Columna de Navegación -->
+            <div class="col-lg-2 col-md-6 mb-4">
+                <h6 class="text-uppercase fw-semibold mb-3">Navegación</h6>
+                <ul class="list-unstyled footer-links">
+                    <li><a th:href="@{/home}" class="footer-link">
+                        <i class="bi bi-house-door me-1"></i>Inicio
+                    </a></li>
+                    <li><a th:href="@{/perfil}" class="footer-link">
+                        <i class="bi bi-person me-1"></i>Perfil
+                    </a></li>
+                    <li><a th:href="@{/streams}" class="footer-link">
+                        <i class="bi bi-collection-play me-1"></i>Streams
+                    </a></li>
+                    <li><a th:href="@{/comunidades}" class="footer-link">
+                        <i class="bi bi-people me-1"></i>Comunidades
+                    </a></li>
+                    <li><a th:href="@{/juegos}" class="footer-link">
+                        <i class="bi bi-joystick me-1"></i>Juegos
+                    </a></li>
+                </ul>
+            </div>
+
+            <!-- Columna de Soporte -->
+            <div class="col-lg-2 col-md-6 mb-4">
+                <h6 class="text-uppercase fw-semibold mb-3">Soporte</h6>
+                <ul class="list-unstyled footer-links">
+                    <li><a href="#" class="footer-link">
+                        <i class="bi bi-question-circle me-1"></i>Ayuda
+                    </a></li>
+                    <li><a href="#" class="footer-link">
+                        <i class="bi bi-chat-dots me-1"></i>Contacto
+                    </a></li>
+                    <li><a href="#" class="footer-link">
+                        <i class="bi bi-bug me-1"></i>Reportar Bug
+                    </a></li>
+                    <li><a href="#" class="footer-link">
+                        <i class="bi bi-lightbulb me-1"></i>Sugerencias
+                    </a></li>
+                    <li><a href="#" class="footer-link">
+                        <i class="bi bi-headset me-1"></i>Soporte 24/7
+                    </a></li>
+                </ul>
+            </div>
+
+            <!-- Columna Legal -->
+            <div class="col-lg-2 col-md-6 mb-4">
+                <h6 class="text-uppercase fw-semibold mb-3">Legal</h6>
+                <ul class="list-unstyled footer-links">
+                    <li><a href="#" class="footer-link">
+                        <i class="bi bi-shield-check me-1"></i>Privacidad
+                    </a></li>
+                    <li><a href="#" class="footer-link">
+                        <i class="bi bi-file-text me-1"></i>Términos
+                    </a></li>
+                    <li><a href="#" class="footer-link">
+                        <i class="bi bi-cookie me-1"></i>Cookies
+                    </a></li>
+                    <li><a href="#" class="footer-link">
+                        <i class="bi bi-exclamation-triangle me-1"></i>DMCA
+                    </a></li>
+                    <li><a href="#" class="footer-link">
+                        <i class="bi bi-info-square me-1"></i>Acerca de
+                    </a></li>
+                </ul>
+            </div>
+
+            <!-- Columna de Newsletter -->
+            <div class="col-lg-2 col-md-12 mb-4">
+                <h6 class="text-uppercase fw-semibold mb-3">Newsletter</h6>
+                <p class="small text-muted mb-3">
+                    Recibe las últimas noticias gaming y actualizaciones de Zync.
+                </p>
+                <form class="newsletter-form">
+                    <div class="input-group mb-3">
+                        <input type="email" class="form-control form-control-sm" 
+                               placeholder="Tu email" required>
+                        <button class="btn btn-primary btn-sm" type="submit">
+                            <i class="bi bi-send"></i>
+                        </button>
+                    </div>
+                </form>
+                
+                <!-- Estadísticas -->
+                <div class="footer-stats mt-4">
+                    <div class="d-flex justify-content-between small text-muted">
+                        <span><i class="bi bi-people me-1"></i>10K+ Gamers</span>
+                    </div>
+                    <div class="d-flex justify-content-between small text-muted">
+                        <span><i class="bi bi-chat-square-dots me-1"></i>50K+ Posts</span>
+                    </div>
+                    <div class="d-flex justify-content-between small text-muted">
+                        <span><i class="bi bi-play-circle me-1"></i>1K+ Streams</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Separador -->
+        <hr class="footer-divider my-4">
+
+        <!-- Footer Bottom -->
+        <div class="row align-items-center">
+            <div class="col-md-6">
+                <p class="mb-0 small text-muted">
+                    &copy; 2024 <strong>Zync Gaming</strong>. Todos los derechos reservados.
+                </p>
+            </div>
+            <div class="col-md-6 text-md-end">
+                <div class="d-flex justify-content-md-end justify-content-start align-items-center gap-3">
+                    <span class="small text-muted">Hecho con</span>
+                    <i class="bi bi-heart-fill text-danger"></i>
+                    <span class="small text-muted">para la comunidad gaming</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Gaming Quote -->
+        <div class="row mt-3">
+            <div class="col-12 text-center">
+                <small class="text-muted fst-italic">
+                    "En Zync, cada gamer tiene una historia que contar" 🎮
+                </small>
+            </div>
+        </div>
+    </div>
+</footer>

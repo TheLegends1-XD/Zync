@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layouts/main-layout :: mainLayout(~{::title}, ~{::#main-content})}">
+<head>
+    <title th:text="${titulo}">Detalles de Usuario - Admin</title>
+</head>
+<body>
+<div id="main-content" class="container-fluid mt-4">
+    <div class="row">
+        <!-- Sidebar -->
+        <div class="col-md-3">
+            <div th:replace="~{fragments/admin-sidebar :: admin-sidebar}"></div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="col-md-9">
+            <div class="admin-card p-4 mb-4">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h1 class="mb-0">
+                            <i class="bi bi-person text-info me-2"></i>
+                            Detalles del Usuario
+                        </h1>
+                        <p class="text-muted mb-0">Información completa del usuario</p>
+                    </div>
+                    <div>
+                        <a href="/admin/usuarios" class="btn btn-outline-secondary me-2">
+                            <i class="bi bi-arrow-left me-1"></i> Volver
+                        </a>
+                        <a th:href="@{/admin/usuarios/{id}/export(id=${usuarioDetalle.id})}" class="btn btn-outline-info">
+                            <i class="bi bi-download me-1"></i> Exportar
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row">
+                <!-- Información principal -->
+                <div class="col-md-8">
+                    <div class="admin-card p-4 mb-4">
+                        <div class="row">
+                            <div class="col-md-3 text-center">
+                                <img th:src="${usuarioDetalle.avatar}" class="rounded-circle mb-3" 
+                                     alt="Avatar" style="width: 120px; height: 120px; object-fit: cover;">
+                                
+                                <div>
+                                    <span th:if="${usuarioDetalle.isActive}" class="badge bg-success fs-6">
+                                        <i class="bi bi-check-circle me-1"></i>Activo
+                                    </span>
+                                    <span th:unless="${usuarioDetalle.isActive}" class="badge bg-danger fs-6">
+                                        <i class="bi bi-x-circle me-1"></i>Inactivo
+                                    </span>
+                                </div>
+                            </div>
+                            
+                            <div class="col-md-9">
+                                <h2 class="mb-1" th:text="${usuarioDetalle.username}">Usuario</h2>
+                                <p class="text-muted mb-3" th:text="${usuarioDetalle.email}">email@example.com</p>
+                                
+                                <div class="mb-3">
+                                    <h6 class="text-muted">Biografía</h6>
+                                    <p th:text="${usuarioDetalle.bio ?: 'Sin biografía'}">Biografía del usuario</p>
+                                </div>
+                                
+                                <div class="row">
+                                    <div class="col-md-6 mb-2">
+                                        <h6 class="text-muted">Juego Favorito</h6>
+                                        <p th:text="${usuarioDetalle.juegoFavorito ?: 'No especificado'}">No especificado</p>
+                                    </div>
+                                    
+                                    <div class="col-md-6 mb-2">
+                                        <h6 class="text-muted">Canal de Twitch</h6>
+                                        <p th:text="${usuarioDetalle.twitch ?: 'No especificado'}">No especificado</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Estadísticas -->
+                    <div class="admin-card p-4">
+                        <h5 class="mb-3">
+                            <i class="bi bi-graph-up text-success me-2"></i>
+                            Estadísticas de Actividad
+                        </h5>
+                        
+                        <div class="row g-3">
+                            <div class="col-md-4">
+                                <div class="stat-card p-3 text-center">
+                                    <div class="fs-2 mb-1" th:text="${usuarioDetalle.posts}">0</div>
+                                    <div>Publicaciones</div>
+                                </div>
+                            </div>
+                            
+                            <div class="col-md-4">
+                                <div class="stat-card p-3 text-center">
+                                    <div class="fs-2 mb-1" th:text="${usuarioDetalle.followers}">0</div>
+                                    <div>Seguidores</div>
+                                </div>
+                            </div>
+                            
+                            <div class="col-md-4">
+                                <div class="stat-card p-3 text-center">
+                                    <div class="fs-2 mb-1" th:text="${usuarioDetalle.following}">0</div>
+                                    <div>Siguiendo</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row g-3 mt-2">
+                            <div class="col-md-6">
+                                <div class="stat-card p-3 text-center">
+                                    <div class="fs-4 mb-1" th:text="${publicacionesCount}">0</div>
+                                    <div>Publicaciones Totales</div>
+                                </div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <div class="stat-card p-3 text-center">
+                                    <div class="fs-4 mb-1">0</div>
+                                    <div>Comentarios</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Panel lateral -->
+                <div class="col-md-4">
+                    <div class="admin-card p-4 mb-4">
+                        <h5 class="mb-3">
+                            <i class="bi bi-info-circle text-info me-2"></i>
+                            Información del Sistema
+                        </h5>
+                        
+                        <div class="mb-3">
+                            <small class="text-muted">ID de Usuario</small>
+                            <div class="fw-bold" th:text="${usuarioDetalle.id}">1</div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <small class="text-muted">Fecha de Registro</small>
+                            <div class="fw-bold" th:text="${#temporals.format(usuarioDetalle.createdAt, 'dd/MM/yyyy HH:mm')}">01/01/2024 12:00</div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <small class="text-muted">Última Actualización</small>
+                            <div class="fw-bold" th:text="${#temporals.format(usuarioDetalle.updatedAt, 'dd/MM/yyyy HH:mm')}">01/01/2024 12:00</div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <small class="text-muted">Estado de la Cuenta</small>
+                            <div>
+                                <span th:if="${usuarioDetalle.isActive}" class="badge bg-success">
+                                    <i class="bi bi-check-circle me-1"></i>Cuenta Activa
+                                </span>
+                                <span th:unless="${usuarioDetalle.isActive}" class="badge bg-danger">
+                                    <i class="bi bi-x-circle me-1"></i>Cuenta Inactiva
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Acciones -->
+                    <div class="admin-card p-4">
+                        <h5 class="mb-3">
+                            <i class="bi bi-gear text-warning me-2"></i>
+                            Acciones
+                        </h5>
+                        
+                        <div class="d-grid gap-2">
+                            <button th:unless="${usuarioDetalle.username == 'ADMIN'}" 
+                                    class="btn btn-outline-secondary toggle-status-btn" 
+                                    th:data-user-id="${usuarioDetalle.id}"
+                                    th:data-current-status="${usuarioDetalle.isActive}">
+                                <i th:class="${usuarioDetalle.isActive ? 'bi bi-pause me-1' : 'bi bi-play me-1'}"></i>
+                                <span th:text="${usuarioDetalle.isActive ? 'Desactivar Usuario' : 'Activar Usuario'}">Cambiar Estado</span>
+                            </button>
+                            
+                            <button th:unless="${usuarioDetalle.username == 'ADMIN'}" 
+                                    class="btn btn-outline-danger delete-user-btn" 
+                                    th:data-user-id="${usuarioDetalle.id}"
+                                    th:data-username="${usuarioDetalle.username}">
+                                <i class="bi bi-trash me-1"></i> Eliminar Usuario
+                            </button>
+                            
+                            <a href="/admin/usuarios" class="btn btn-outline-secondary">
+                                <i class="bi bi-arrow-left me-1"></i> Volver a la Lista
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal de confirmación para eliminar -->
+    <div class="modal fade" id="deleteModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Confirmar Eliminación</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <p>¿Estás seguro de que quieres eliminar al usuario <strong id="deleteUsername"></strong>?</p>
+                    <p class="text-danger small">Esta acción no se puede deshacer.</p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <form id="deleteForm" method="post" style="display: inline;">
+                        <button type="submit" class="btn btn-danger">Eliminar Usuario</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal de confirmación para cambiar estado -->
+    <div class="modal fade" id="statusModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Cambiar Estado</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <p id="statusMessage"></p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <form id="statusForm" method="post" style="display: inline;">
+                        <button type="submit" class="btn btn-primary" id="statusConfirmBtn">Confirmar</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+    // Manejar eliminación de usuarios
+    document.querySelectorAll('.delete-user-btn').forEach(btn => {
+        btn.addEventListener('click', function() {
+            const userId = this.dataset.userId;
+            const username = this.dataset.username;
+            
+            document.getElementById('deleteUsername').textContent = username;
+            document.getElementById('deleteForm').action = `/admin/usuarios/${userId}/eliminar-permanente`;
+            
+            new bootstrap.Modal(document.getElementById('deleteModal')).show();
+        });
+    });
+
+    // Manejar cambio de estado
+    document.querySelectorAll('.toggle-status-btn').forEach(btn => {
+        btn.addEventListener('click', function() {
+            const userId = this.dataset.userId;
+            const currentStatus = this.dataset.currentStatus === 'true';
+            const action = currentStatus ? 'desactivar' : 'activar';
+            
+            document.getElementById('statusMessage').textContent = 
+                '¿Estás seguro de que quieres ' + action + ' este usuario?';
+            document.getElementById('statusConfirmBtn').textContent = 
+                currentStatus ? 'Desactivar' : 'Activar';
+            document.getElementById('statusForm').action = `/admin/usuarios/${userId}/toggle-status`;
+            
+            new bootstrap.Modal(document.getElementById('statusModal')).show();
+        });
+    });
+    </script>
+</div>
+</body>
+</html>

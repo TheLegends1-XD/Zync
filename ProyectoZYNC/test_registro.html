@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Test Registro</title>
+</head>
+<body>
+    <h2>Test de Registro</h2>
+    <form action="http://localhost:8080/registro" method="post">
+        <div>
+            <label>Usuario:</label>
+            <input type="text" name="username" value="testuser123" required>
+        </div>
+        <div>
+            <label>Email:</label>
+            <input type="email" name="email" value="test@example.com" required>
+        </div>
+        <div>
+            <label>Contraseña:</label>
+            <input type="password" name="password" value="password123" required>
+        </div>
+        <div>
+            <label>Confirmar Contraseña:</label>
+            <input type="password" name="confirmPassword" value="password123" required>
+        </div>
+        <button type="submit">Registrarse</button>
+    </form>
+</body>
+</html>

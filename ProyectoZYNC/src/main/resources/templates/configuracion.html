@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${titulo}">Configuración - Zync</title>
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <!-- CSS Personalizado -->
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="stylesheet" th:href="@{/css/fix-layout.css}">
+</head>
+<body th:class="${isLoggedIn} ? 'logged-in' : 'logged-out'">
+
+<!-- Encabezado con Navbar -->
+<header>
+    <nav class="navbar navbar-expand-lg navbar-dark fixed-top">
+        <div class="container-fluid">
+            <a class="navbar-brand fw-bold" th:href="@{/home}" id="nav-brand">
+                <i class="bi bi-controller me-2"></i>Zync
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" th:href="@{/home}">
+                            <i class="bi bi-house-door me-1"></i>Inicio
+                        </a>
+                    </li>
+                    <li class="nav-item" th:if="${isLoggedIn}">
+                        <a class="nav-link" th:href="@{/perfil}">
+                            <i class="bi bi-person me-1"></i>Perfil
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" th:href="@{/streams}">
+                            <i class="bi bi-collection-play me-1"></i>Streams
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" th:href="@{/comunidades}">
+                            <i class="bi bi-people me-1"></i>Comunidades
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" th:href="@{/juegos}">
+                            <i class="bi bi-joystick me-1"></i>Juegos
+                        </a>
+                    </li>
+                </ul>
+                
+                <!-- Formulario de búsqueda - responsive -->
+                <div class="d-flex flex-column flex-lg-row align-items-stretch align-items-lg-center mb-3 mb-lg-0 me-lg-3">
+                    <form class="d-flex mobile-search">
+                        <input class="form-control me-2" type="search" placeholder="Buscar juegos, streamers...">
+                        <button class="btn btn-outline-success" type="submit">
+                            <i class="bi bi-search"></i>
+                        </button>
+                    </form>
+                </div>
+                
+                <!-- Menú de usuario - responsive -->
+                <div class="navbar-nav">
+                    <div th:if="${isLoggedIn}" class="nav-item dropdown user-dropdown">
+                        <a class="nav-link dropdown-toggle user-toggle d-flex align-items-center" href="#" id="userDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                            <div class="user-avatar-container me-2">
+                                <img src="https://i.pinimg.com/736x/a1/eb/dd/a1ebddf10229841bac9922edfd65dd96.jpg" class="rounded-circle user-avatar" alt="Avatar">
+                            </div>
+                            <span class="user-name">gamer1</span>
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end user-menu-dropdown">
+                            <li class="dropdown-header">
+                                <div class="d-flex align-items-center">
+                                    <img src="https://i.pinimg.com/736x/a1/eb/dd/a1ebddf10229841bac9922edfd65dd96.jpg" class="rounded-circle me-2" alt="Avatar" style="width: 24px; height: 24px;">
+                                    <div>
+                                        <div class="fw-semibold">gamer1</div>
+                                        <small class="text-muted">Conectado</small>
+                                    </div>
+                                </div>
+                            </li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item" th:href="@{/perfil}">
+                                <i class="bi bi-person"></i>Mi Perfil
+                            </a></li>
+                            <li><a class="dropdown-item" th:href="@{/perfil}">
+                                <i class="bi bi-pencil"></i>Editar Perfil
+                            </a></li>
+                            <li><a class="dropdown-item active" th:href="@{/configuracion}">
+                                <i class="bi bi-gear"></i>Configuración
+                            </a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item text-danger" th:href="@{/logout}">
+                                <i class="bi bi-box-arrow-right"></i>Cerrar Sesión
+                            </a></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+</header>
+
+<!-- Cuerpo Principal -->
+<main class="container my-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            
+            <!-- Mensajes de Alerta -->
+            <div th:if="${mensaje}" class="alert alert-dismissible fade show" 
+                 th:classappend="${tipoMensaje == 'success'} ? 'alert-success' : 'alert-danger'" role="alert">
+                <i th:class="${tipoMensaje == 'success'} ? 'bi bi-check-circle-fill me-2' : 'bi bi-exclamation-triangle-fill me-2'"></i>
+                <span th:text="${mensaje}">Mensaje</span>
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+
+            <!-- Tarjeta de Configuración -->
+            <div class="card shadow-lg">
+                <div class="card-header bg-gradient text-white">
+                    <h3 class="mb-0">
+                        <i class="bi bi-gear me-2"></i>Configuración
+                    </h3>
+                    <p class="mb-0 opacity-75">Personaliza tu experiencia en Zync</p>
+                </div>
+                
+                <div class="card-body">
+                    <form th:action="@{/guardar-configuracion}" method="post">
+                        
+                        <!-- Configuración de Apariencia -->
+                        <div class="settings-section mb-4">
+                            <h5 class="section-title">
+                                <i class="bi bi-palette me-2"></i>Apariencia
+                            </h5>
+                            
+                            <div class="settings-option">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <h6 class="mb-1">Modo Oscuro</h6>
+                                        <small class="text-muted">Cambiar entre tema claro y oscuro</small>
+                                    </div>
+                                    <div class="form-check form-switch">
+                                        <input class="form-check-input" type="checkbox" name="darkMode" 
+                                               id="darkModeSwitch" th:checked="${darkMode}">
+                                        <label class="form-check-label" for="darkModeSwitch"></label>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="settings-option">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <h6 class="mb-1">Idioma</h6>
+                                        <small class="text-muted">Seleccionar idioma de la interfaz</small>
+                                    </div>
+                                    <select class="form-select" name="language" style="width: auto;">
+                                        <option value="es" th:selected="${language == 'es'}">Español</option>
+                                        <option value="en" th:selected="${language == 'en'}">English</option>
+                                        <option value="pt" th:selected="${language == 'pt'}">Português</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Configuración de Notificaciones -->
+                        <div class="settings-section mb-4">
+                            <h5 class="section-title">
+                                <i class="bi bi-bell me-2"></i>Notificaciones
+                            </h5>
+                            
+                            <div class="settings-option">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <h6 class="mb-1">Notificaciones Push</h6>
+                                        <small class="text-muted">Recibir notificaciones de nuevas publicaciones</small>
+                                    </div>
+                                    <div class="form-check form-switch">
+                                        <input class="form-check-input" type="checkbox" name="notifications" 
+                                               id="notificationsSwitch" th:checked="${notifications}">
+                                        <label class="form-check-label" for="notificationsSwitch"></label>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="settings-option">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <h6 class="mb-1">Sonidos</h6>
+                                        <small class="text-muted">Reproducir sonidos de notificación</small>
+                                    </div>
+                                    <div class="form-check form-switch">
+                                        <input class="form-check-input" type="checkbox" name="sounds" 
+                                               id="soundsSwitch" th:checked="${sounds}">
+                                        <label class="form-check-label" for="soundsSwitch"></label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Configuración de Privacidad -->
+                        <div class="settings-section mb-4">
+                            <h5 class="section-title">
+                                <i class="bi bi-shield-lock me-2"></i>Privacidad
+                            </h5>
+                            
+                            <div class="settings-option">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <h6 class="mb-1">Perfil Público</h6>
+                                        <small class="text-muted">Permitir que otros usuarios vean tu perfil</small>
+                                    </div>
+                                    <div class="form-check form-switch">
+                                        <input class="form-check-input" type="checkbox" name="publicProfile" 
+                                               id="publicProfileSwitch" th:checked="${publicProfile}">
+                                        <label class="form-check-label" for="publicProfileSwitch"></label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Botones de Acción -->
+                        <div class="settings-actions">
+                            <div class="d-flex gap-3 flex-wrap">
+                                <button type="submit" class="btn btn-primary btn-lg">
+                                    <i class="bi bi-check-lg me-2"></i>Guardar Cambios
+                                </button>
+                                <button type="button" class="btn btn-outline-secondary btn-lg" onclick="resetForm()">
+                                    <i class="bi bi-arrow-clockwise me-2"></i>Restablecer
+                                </button>
+                                <a th:href="@{/home}" class="btn btn-outline-danger btn-lg">
+                                    <i class="bi bi-x-lg me-2"></i>Cancelar
+                                </a>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Información Adicional -->
+            <div class="row mt-4">
+                <div class="col-md-6">
+                    <div class="card h-100">
+                        <div class="card-body text-center">
+                            <i class="bi bi-info-circle display-4 text-primary mb-3"></i>
+                            <h5>Ayuda</h5>
+                            <p class="text-muted">¿Necesitas ayuda con la configuración?</p>
+                            <a href="#" class="btn btn-outline-primary">Ver Guía</a>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="card h-100">
+                        <div class="card-body text-center">
+                            <i class="bi bi-shield-check display-4 text-success mb-3"></i>
+                            <h5>Privacidad</h5>
+                            <p class="text-muted">Revisa nuestra política de privacidad</p>
+                            <a href="#" class="btn btn-outline-success">Leer Más</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<!-- Footer -->
+<div th:replace="~{fragments/footer :: footer}"></div>
+
+<!-- Bootstrap JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+<!-- JavaScript personalizado -->
+<script>
+    // Función para restablecer el formulario
+    function resetForm() {
+        if (confirm('¿Estás seguro de que quieres restablecer todas las configuraciones a sus valores por defecto?')) {
+            // Valores por defecto
+            document.getElementById('darkModeSwitch').checked = true;
+            document.getElementById('notificationsSwitch').checked = true;
+            document.getElementById('publicProfileSwitch').checked = true;
+            document.getElementById('soundsSwitch').checked = true;
+            document.querySelector('select[name="language"]').value = 'es';
+        }
+    }
+
+    // Aplicar tema al cargar la página
+    document.addEventListener('DOMContentLoaded', function() {
+        const darkModeSwitch = document.getElementById('darkModeSwitch');
+        
+        // Aplicar tema según el switch
+        function applyTheme() {
+            if (darkModeSwitch.checked) {
+                document.body.classList.remove('light-mode');
+            } else {
+                document.body.classList.add('light-mode');
+            }
+        }
+
+        // Aplicar tema inicial
+        applyTheme();
+
+        // Escuchar cambios en el switch
+        darkModeSwitch.addEventListener('change', applyTheme);
+
+        // Auto-dismiss alerts after 5 seconds
+        setTimeout(function() {
+            const alerts = document.querySelectorAll('.alert');
+            alerts.forEach(function(alert) {
+                const bsAlert = new bootstrap.Alert(alert);
+                bsAlert.close();
+            });
+        }, 5000);
+    });
+</script>
+
+</body>
+</html>

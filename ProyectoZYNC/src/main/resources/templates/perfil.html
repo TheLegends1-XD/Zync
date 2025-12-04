@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Perfil</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+  <link rel="stylesheet" th:href="@{/css/style.css}">
+  <link rel="stylesheet" th:href="@{/css/fix-layout.css}">
+</head>
+<body th:class="${isLoggedIn} ? 'logged-in' : 'logged-out'">
+  <nav class="navbar navbar-expand-lg navbar-dark fixed-top">
+    <div class="container-fluid">
+      <a class="navbar-brand fw-bold" th:href="@{/home}">
+        <i class="bi bi-controller me-2"></i>Zync
+      </a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="navbarNav">
+        <ul class="navbar-nav me-auto">
+          <li class="nav-item"><a class="nav-link" th:href="@{/home}"><i class="bi bi-house-door me-1"></i>Inicio</a></li>
+          <li class="nav-item" th:if="${isLoggedIn}"><a class="nav-link active" th:href="@{/perfil}"><i class="bi bi-person me-1"></i>Perfil</a></li>
+          <li class="nav-item"><a class="nav-link" th:href="@{/streams}"><i class="bi bi-collection-play me-1"></i>Streams</a></li>
+          <li class="nav-item"><a class="nav-link" th:href="@{/comunidades}"><i class="bi bi-people me-1"></i>Comunidades</a></li>
+          <li class="nav-item"><a class="nav-link" th:href="@{/juegos}"><i class="bi bi-joystick me-1"></i>Juegos</a></li>
+        </ul>
+        <div class="d-flex flex-column flex-lg-row align-items-stretch align-items-lg-center mb-3 mb-lg-0 me-lg-3">
+          <form class="d-flex mobile-search">
+            <input class="form-control me-2" type="search" placeholder="Buscar juegos, streamers...">
+            <button class="btn btn-outline-success" type="submit"><i class="bi bi-search"></i></button>
+          </form>
+        </div>
+        <div class="navbar-nav">
+          <div th:if="${isLoggedIn}" class="nav-item dropdown user-dropdown">
+            <a class="nav-link dropdown-toggle user-toggle d-flex align-items-center" href="#" id="userDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+              <div class="user-avatar-container me-2"><img th:src="${usuario.avatar}" class="rounded-circle user-avatar" alt="Avatar"></div>
+              <span class="user-name" th:text="${usuario.username}">Usuario</span>
+            </a>
+            <ul class="dropdown-menu dropdown-menu-dark dropdown-menu-end" aria-labelledby="userDropdown">
+              <li><a class="dropdown-item" th:href="@{/perfil}"><i class="bi bi-person me-2"></i>Mi Perfil</a></li>
+              <li><hr class="dropdown-divider"></li>
+              <li><a class="dropdown-item" th:href="@{/logout}"><i class="bi bi-box-arrow-right me-2"></i>Salir</a></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </nav>
+  <main class="container py-4">
+    <h1 class="mb-3">Perfil</h1>
+    <div class="alert alert-success" role="alert" th:if="${param.updated}">Perfil actualizado</div>
+    <div class="card mb-3 border-0" style="background: linear-gradient(135deg,#0b0b13,#1a1f2b); color: #fff;">
+      <div class="card-body d-flex align-items-center">
+        <img th:src="${usuario.avatar != null ? usuario.avatar : '/img/valorantlogo.png'}" alt="Avatar" class="rounded-circle" style="width:96px;height:96px;object-fit:cover; box-shadow: 0 0 0 4px rgba(255,255,255,0.2);">
+        <div class="ms-3 flex-grow-1">
+          <h2 class="h4 mb-1" th:text="${usuario.username}">Usuario</h2>
+          <p class="mb-0" th:text="${usuario.bio}">Bio</p>
+          <div class="mt-2">
+            <span class="badge bg-light text-dark me-2">Publicaciones
+              <span class="ms-1" th:text="${publicacionesUsuario != null ? #lists.size(publicacionesUsuario) : 0}">0</span>
+            </span>
+            <span class="badge bg-light text-dark">Clips
+              <span class="ms-1" th:text="${clips != null ? #lists.size(clips) : 0}">0</span>
+            </span>
+          </div>
+        </div>
+        <div th:if="${isLoggedIn}">
+          <button class="btn btn-light btn-sm" type="button" data-bs-toggle="modal" data-bs-target="#editarPerfilModal">
+            <i class="bi bi-pencil me-1"></i>Editar perfil
+          </button>
+        </div>
+      </div>
+    </div>
+    
+
+    <ul class="nav nav-tabs mt-4" id="profileTabs" role="tablist">
+      <li class="nav-item" role="presentation">
+        <button class="nav-link active" id="posts-tab" data-bs-toggle="tab" data-bs-target="#posts" type="button" role="tab">
+          Publicaciones
+          <span class="badge rounded-pill text-bg-secondary ms-1" th:text="${publicacionesUsuario != null ? #lists.size(publicacionesUsuario) : 0}">0</span>
+        </button>
+      </li>
+      <li class="nav-item" role="presentation">
+        <button class="nav-link" id="clips-tab" data-bs-toggle="tab" data-bs-target="#clips" type="button" role="tab">
+          Clips
+          <span class="badge rounded-pill text-bg-secondary ms-1" th:text="${clips != null ? #lists.size(clips) : 0}">0</span>
+        </button>
+      </li>
+    </ul>
+
+    <div class="tab-content mt-3" id="profileTabContent">
+
+    <section class="mt-5 tab-pane fade show active" id="posts" role="tabpanel">
+      <h2 class="h5 mb-3">Publicaciones</h2>
+      <div th:if="${publicacionesUsuario == null || #lists.isEmpty(publicacionesUsuario)}" class="alert alert-info">
+        No tienes publicaciones.
+      </div>
+        <div class="row g-3" th:if="${publicacionesUsuario != null && !#lists.isEmpty(publicacionesUsuario)}">
+        <div class="col-md-4" th:each="p : ${publicacionesUsuario}">
+          <div class="card h-100 shadow-sm rounded-3">
+            <div class="card-body">
+              <div class="d-flex align-items-center gap-2 mb-2">
+                <img th:src="${p.userAvatar != null ? p.userAvatar : '/img/valorantlogo.png'}" alt="Avatar" class="rounded-circle" style="width:28px;height:28px;object-fit:cover;">
+                <strong th:text="${p.usuario}">Usuario</strong>
+              </div>
+              <span class="badge bg-primary mb-2" th:if="${p.juego}" th:text="${p.juego}">Juego</span>
+              <p class="card-text post-text" th:text="${p.texto}">Contenido</p>
+              <div class="mt-2" th:if="${p.imagen}">
+                <img th:src="${p.imagen}" alt="Imagen de la publicación" class="img-fluid rounded">
+              </div>
+              <div class="d-flex gap-2 mt-2 border-top pt-2">
+                <button class="btn btn-sm like-btn" th:attr="data-publicacion-id=${p.id}"
+                        th:classappend="${p.liked} ? ' btn-danger' : ' btn-outline-danger'">
+                  <i class="bi" th:class="${p.liked} ? 'bi-heart-fill' : 'bi-heart'" data-bs-toggle="tooltip" title="Me gusta"></i>
+                  <span class="like-count" th:text="${p.likes != null ? p.likes : 0}">0</span>
+                </button>
+                <button class="btn btn-sm btn-outline-secondary comment-btn" th:attr="data-publicacion-id=${p.id}" data-bs-toggle="tooltip" title="Comentarios">
+                  <i class="bi bi-chat"></i>
+                  <span class="comment-count" th:text="${p.comentarios != null ? #lists.size(p.comentarios) : 0}">0</span>
+                </button>
+                <button class="btn btn-sm btn-outline-info copy-link-btn" th:attr="data-publicacion-id=${p.id}" data-bs-toggle="tooltip" title="Copiar enlace">
+                  <i class="bi bi-link-45deg"></i>
+                </button>
+                <button class="btn btn-sm btn-outline-warning edit-btn" th:if="${usuario != null && usuario.username == p.usuario}" data-bs-toggle="tooltip" title="Editar"
+                        th:attr="data-publicacion-id=${p.id},data-publicacion-texto=${p.texto},data-publicacion-juego=${p.juego},data-publicacion-imagen=${p.imagen}">
+                  <i class="bi bi-pencil"></i>
+                </button>
+                <button class="btn btn-sm btn-outline-danger delete-btn" th:if="${usuario != null && usuario.username == p.usuario}" data-bs-toggle="tooltip" title="Eliminar"
+                        th:attr="data-publicacion-id=${p.id}">
+                  <i class="bi bi-trash"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+
+    <section class="mt-5 tab-pane fade" id="clips" role="tabpanel">
+      <h2 class="h5 mb-3">Clips</h2>
+      <div th:if="${clips == null || #lists.isEmpty(clips)}" class="alert alert-secondary">
+        No hay clips para mostrar.
+      </div>
+      <div class="row g-3" th:if="${clips != null && !#lists.isEmpty(clips)}">
+        <div class="col-md-4" th:each="clip : ${clips}">
+          <div class="card h-100 shadow-sm rounded-3">
+            <div class="card-body">
+              <div class="d-flex align-items-center gap-2 mb-2">
+                <img th:src="${usuario != null && usuario.avatar != null ? usuario.avatar : '/img/valorantlogo.png'}" alt="Avatar" class="rounded-circle" style="width:28px;height:28px;object-fit:cover;">
+                <div>
+                  <strong th:text="${usuario != null ? usuario.username : 'Usuario'}">Usuario</strong>
+                  <div><small class="text-muted" th:text="${clip.createdAt != null ? #temporals.format(clip.createdAt, 'dd/MM/yyyy HH:mm') : ''}">Fecha</small></div>
+                </div>
+              </div>
+              <h6 class="card-title" th:text="${clip.titulo}">Título</h6>
+              <p class="card-text text-muted" th:text="${clip.descripcion}">Descripción</p>
+              <div class="ratio ratio-16x9 mb-2">
+                <video controls preload="none">
+                  <source th:attr="src=${clip.videoUrl != null ? clip.videoUrl : '/clips/' + clip.id + '/stream'},type=${clip.videoContentType != null ? clip.videoContentType : 'video/mp4'}">
+                  Tu navegador no soporta la reproducción de video.
+                </video>
+              </div>
+              <div class="d-flex justify-content-between align-items-center border-top pt-2">
+                <div class="d-flex gap-2">
+                  <button class="btn btn-sm btn-outline-primary ver-clip-btn" th:attr="data-clip-id=${clip.id},data-clip-src=${clip.videoUrl != null ? clip.videoUrl : '/clips/' + clip.id + '/stream'},data-clip-type=${clip.videoContentType != null ? clip.videoContentType : 'video/mp4'}"><i class="bi bi-play-circle"></i> Ver</button>
+                  <button class="btn btn-sm btn-outline-warning editar-clip-btn" th:if="${isLoggedIn}"
+                          th:attr="data-clip-id=${clip.id},data-clip-titulo=${clip.titulo},data-clip-descripcion=${clip.descripcion}"><i class="bi bi-pencil"></i></button>
+                  <button class="btn btn-sm btn-outline-danger eliminar-clip-btn" th:if="${isLoggedIn}" th:attr="data-clip-id=${clip.id}"><i class="bi bi-trash"></i></button>
+                </div>
+                <span class="ms-2 text-muted"><i class="bi bi-eye"></i> <span class="vistas-count" th:text="${clip.vistas != null ? clip.vistas : 0}">0</span></span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+    </div>
+  </main>
+  <div th:replace="fragments/footer :: footer"></div>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script th:src="@{/js/publicaciones.js}"></script>
+  <script th:src="@{/js/perfil-actions.js}"></script>
+  <script>
+    (function(){
+      var f=document.getElementById('editProfileForm');
+      if(!f) return;
+      f.addEventListener('submit',function(e){
+        var valid=f.checkValidity();
+        if(!valid){e.preventDefault();e.stopPropagation();f.classList.add('was-validated');return;}
+        var btn=document.getElementById('modalSaveBtn');
+        if(btn){
+          btn.disabled=true;
+          btn.innerHTML='<span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>Guardando...';
+        }
+        f.classList.add('was-validated');
+      });
+      var fileInput=document.getElementById('modalProfileImage');
+      var preview=document.getElementById('modalAvatarPreview');
+      if(fileInput&&preview){
+        preview.setAttribute('data-original-src', preview.src);
+        fileInput.addEventListener('change',function(){
+          var file=fileInput.files&&fileInput.files[0];
+          if(!file){return;}
+          if(file.size>5*1024*1024){
+            alert('El archivo es demasiado grande (máx 5MB)');
+            fileInput.value='';
+            return;
+          }
+          if(!(file.type||'').startsWith('image/')){
+            alert('Selecciona una imagen válida');
+            fileInput.value='';
+            return;
+          }
+          var reader=new FileReader();
+          reader.onload=function(e){preview.src=e.target.result;};
+          reader.readAsDataURL(file);
+        });
+      }
+      var cancelBtn=document.getElementById('modalCancelBtn');
+      if(cancelBtn){
+        cancelBtn.addEventListener('click',function(){
+          if(fileInput){fileInput.value='';}
+          if(preview){
+            var original=preview.getAttribute('data-original-src');
+            if(original){preview.src=original;}
+          }
+          f.classList.remove('was-validated');
+        });
+      }
+    })();
+    (function(){
+      var params = new URLSearchParams(window.location.search);
+      if (params.get('replaced') === '1') {
+        var el = document.getElementById('perfilAlert');
+        if (el) { el.className = 'alert alert-success mx-3'; el.textContent = 'Video reemplazado correctamente'; el.classList.remove('d-none'); }
+      }
+    })();
+  </script>
+  <div id="perfilAlert" class="alert alert-success d-none mx-3" role="alert"></div>
+  <script>
+    (function(){
+      var t=[].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
+      t.forEach(function(el){
+        if(window.bootstrap && bootstrap.Tooltip){ new bootstrap.Tooltip(el); }
+      });
+    })();
+  </script>
+  <script>
+    (function(){
+      var hash=window.location.hash;
+      if(hash){
+        var btn=document.querySelector('button[data-bs-target="'+hash+'"]');
+        if(btn && window.bootstrap && bootstrap.Tab){
+          new bootstrap.Tab(btn).show();
+        }
+      }
+      var tabs=document.querySelectorAll('#profileTabs button[data-bs-toggle="tab"]');
+      tabs.forEach(function(b){
+        b.addEventListener('shown.bs.tab',function(e){
+          var target=e.target.getAttribute('data-bs-target');
+          if(target){
+            history.replaceState(null,'',target);
+          }
+        });
+      });
+    })();
+  </script>
+  <div class="modal fade" id="editarPublicacionModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title">Editar publicación</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <input type="hidden" id="editPublicacionId">
+          <div class="mb-3">
+            <label class="form-label">Texto</label>
+            <textarea id="editTexto" class="form-control" rows="3"></textarea>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Juego</label>
+            <input id="editJuego" class="form-control" type="text">
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Imagen (URL)</label>
+            <input id="editImagen" class="form-control" type="text">
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+          <button type="button" class="btn btn-primary" id="guardarEdicionBtn">Guardar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="modal fade" id="editarPerfilModal" tabindex="-1" aria-hidden="true" th:if="${isLoggedIn}">
+    <div class="modal-dialog modal-lg">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title">Editar perfil</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <form th:action="@{/editar-perfil}" method="post" id="editProfileForm" enctype="multipart/form-data" novalidate>
+          <div class="modal-body">
+            <div class="row g-3">
+              <div class="col-md-4">
+                <label class="form-label">Nombre de usuario</label>
+                <input type="text" class="form-control" name="username" th:value="${usuario.username}" required minlength="3" maxlength="20" pattern="^[A-Za-z0-9_]{3,20}$">
+                <div class="invalid-feedback">Nombre debe tener 3–20 caracteres alfanuméricos o _</div>
+              </div>
+              <div class="col-md-8">
+                <label class="form-label">Biografía</label>
+                <input type="text" class="form-control" name="bio" th:value="${usuario.bio}" maxlength="160">
+                <div class="invalid-feedback">Bio hasta 160 caracteres</div>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label">Avatar</label>
+                <input type="file" class="form-control" id="modalProfileImage" name="profileImage" accept="image/*">
+              </div>
+              <div class="col-md-6 d-flex align-items-end">
+                <img id="modalAvatarPreview" th:src="${usuario.avatar != null ? usuario.avatar : '/img/valorantlogo.png'}" alt="Vista previa" class="rounded" style="width:80px;height:80px;object-fit:cover;">
+              </div>
+              <input type="hidden" name="juegoFavorito" th:value="${usuario.juegoFavorito}">
+              <input type="hidden" name="twitch" th:value="${usuario.twitch}">
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" id="modalCancelBtn" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+            <button type="submit" id="modalSaveBtn" class="btn btn-primary">Guardar</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+  <div class="modal fade" id="comentariosModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title">Comentarios</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <div id="listaComentarios"></div>
+          <form id="formNuevoComentario" class="mt-3">
+            <div class="input-group">
+              <textarea id="nuevoComentario" class="form-control" rows="2" placeholder="Escribe un comentario..."></textarea>
+              <button type="submit" class="btn btn-primary">Enviar</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal fade" id="verClipModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title">Ver clip</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <video id="clipPlayer" class="w-100" controls preload="none">
+            <source id="clipPlayerSource" type="video/mp4">
+          </video>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal fade" id="editarClipModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title">Editar clip</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <div id="clipEditAlert" class="alert d-none" role="alert"></div>
+          <form id="formReemplazarClip" method="post" enctype="multipart/form-data">
+            <input type="hidden" id="editClipId">
+            <div class="mb-3">
+              <label class="form-label">Título</label>
+              <input type="text" id="editClipTitulo" class="form-control" maxlength="100" required>
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Descripción</label>
+              <textarea id="editClipDescripcion" class="form-control" rows="3" maxlength="300"></textarea>
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Reemplazar video</label>
+              <input type="file" id="editClipFile" name="video" class="form-control" accept="video/*">
+              <div class="form-text">Formatos de video admitidos. Máximo 100MB.</div>
+            </div>
+          </form>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+          <button type="button" class="btn btn-primary" id="guardarClipBtn">Guardar</button>
+          <button type="button" class="btn btn-outline-warning" id="reemplazarClipBtn">Reemplazar video</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal fade" id="loginModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title">Inicia sesión</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <p class="mb-3">Necesitas iniciar sesión para continuar.</p>
+          <a class="btn btn-primary" th:href="@{/login}">Ir a iniciar sesión</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

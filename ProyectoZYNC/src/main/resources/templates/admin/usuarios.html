@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layouts/main-layout :: mainLayout(~{::title}, ~{::#main-content})}">
+<head>
+    <title th:text="${titulo}">Gestión de Usuarios - Admin</title>
+</head>
+<body>
+<div id="main-content" class="container-fluid mt-4">
+    <div class="row">
+        <!-- Sidebar -->
+        <div class="col-md-3">
+            <div th:replace="~{fragments/admin-sidebar :: admin-sidebar}"></div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="col-md-9">
+            <div class="admin-card p-4 mb-4">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h1 class="mb-0"><i class="bi bi-people text-primary me-2"></i>Gestión de Usuarios</h1>
+                        <p class="text-muted mb-0">Administra todos los usuarios del sistema</p>
+                    </div>
+                    <div>
+                        <div class="btn-group" role="group">
+                            <a href="/admin/usuarios" class="btn" th:classappend="${filterActive == 'all' ? 'btn-primary' : 'btn-outline-primary'}">
+                                <i class="bi bi-people me-1"></i> Todos
+                            </a>
+                            <a href="/admin/usuarios?filter=inactive" class="btn" th:classappend="${filterActive == 'inactive' ? 'btn-warning' : 'btn-outline-warning'}">
+                                <i class="bi bi-person-x me-1"></i> Suspendidos
+                            </a>
+                        </div>
+                        <a href="/admin/export" class="btn btn-outline-info ms-2">
+                            <i class="bi bi-download me-1"></i> Exportar
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Alertas -->
+            <div th:if="${success}" class="alert alert-success alert-dismissible fade show" role="alert">
+                <i class="bi bi-check-circle me-2"></i><span th:text="${success}"></span>
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+            <div th:if="${error}" class="alert alert-danger alert-dismissible fade show" role="alert">
+                <i class="bi bi-exclamation-triangle me-2"></i><span th:text="${error}"></span>
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+
+            <!-- Tabla de usuarios -->
+            <div class="admin-card p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead>
+                            <tr>
+                                <th>Usuario</th>
+                                <th>Email</th>
+                                <th>Estado</th>
+                                <th>Publicaciones</th>
+                                <th>Seguidores</th>
+                                <th>Registro</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="u : ${usuarios}">
+                                <td>
+                                    <div class="d-flex align-items-center">
+                                        <img th:src="${u.avatar != null ? u.avatar : '/img/valorantlogo.png'}" class="rounded-circle user-avatar me-3" alt="Avatar">
+                                        <div>
+                                            <h6 class="mb-0" th:text="${u.username}">Usuario</h6>
+                                            <small class="text-muted" th:text="${u.bio}">Bio del usuario</small>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td th:text="${u.email}">email@example.com</td>
+                                <td>
+                                    <span th:if="${u.isActive}" class="badge bg-success status-badge"><i class="bi bi-check-circle me-1"></i>Activo</span>
+                                    <span th:unless="${u.isActive}" class="badge bg-warning text-dark status-badge"><i class="bi bi-x-circle me-1"></i>Suspendido</span>
+                                </td>
+                                <td><span class="badge bg-info" th:text="${u.posts}">0</span></td>
+                                <td><span class="badge bg-secondary" th:text="${u.followers}">0</span></td>
+                                <td><small class="text-muted" th:text="${#temporals.format(u.createdAt, 'dd/MM/yyyy')}">01/01/2024</small></td>
+                                <td>
+                                    <div class="btn-group btn-group-sm" role="group">
+                                        <a th:href="@{/admin/usuarios/{id}(id=${u.id})}" class="btn btn-outline-info" title="Ver detalles"><i class="bi bi-eye"></i></a>
+                                        <button th:unless="${u.role.name() == 'ADMIN'}" class="btn btn-outline-warning toggle-status-btn"
+                                                th:data-user-id="${u.id}" th:data-username="${u.username}" th:data-current-status="${u.isActive}"
+                                                th:title="${u.isActive ? 'Suspender' : 'Reactivar'}">
+                                            <i th:class="${u.isActive ? 'bi bi-pause-circle' : 'bi bi-play-circle'}"></i>
+                                        </button>
+                                        <button th:unless="${u.role.name() == 'ADMIN'}" class="btn btn-outline-danger delete-user-btn"
+                                                th:data-user-id="${u.id}" th:data-username="${u.username}"
+                                                title="Eliminar Permanentemente">
+                                            <i class="bi bi-trash"></i>
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal de confirmación para eliminar -->
+    <div class="modal fade" id="deleteModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content bg-dark text-white">
+                <div class="modal-header border-danger">
+                    <h5 class="modal-title">Confirmar Eliminación Permanente</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <p>¿Estás seguro de que quieres eliminar permanentemente al usuario <strong id="deleteUsername"></strong>?</p>
+                    <p class="text-danger small"><i class="bi bi-exclamation-triangle-fill me-2"></i>Esta acción no se puede deshacer.</p>
+                </div>
+                <div class="modal-footer border-top-0">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <form id="deleteForm" method="post" style="display: inline;">
+                        <button type="submit" class="btn btn-danger">Eliminar Usuario</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal de confirmación para cambiar estado -->
+    <div class="modal fade" id="statusModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content bg-dark text-white">
+                <div class="modal-header border-warning">
+                    <h5 class="modal-title">Confirmar Cambio de Estado</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <p id="statusMessage"></p>
+                </div>
+                <div class="modal-footer border-top-0">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <form id="statusForm" method="post" style="display: inline;">
+                        <button type="submit" class="btn btn-warning" id="statusConfirmBtn">Confirmar</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Manejar eliminación permanente de usuarios
+        document.querySelectorAll('.delete-user-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                const userId = this.dataset.userId;
+                const username = this.dataset.username;
+                
+                document.getElementById('deleteUsername').textContent = username;
+                document.getElementById('deleteForm').action = `/admin/usuarios/${userId}/eliminar-permanente`;
+                
+                new bootstrap.Modal(document.getElementById('deleteModal')).show();
+            });
+        });
+
+        // Manejar suspensión/reactivación de usuarios
+        document.querySelectorAll('.toggle-status-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                const userId = this.dataset.userId;
+                const username = this.dataset.username;
+                const isActive = this.dataset.currentStatus === 'true';
+                const action = isActive ? 'suspender' : 'reactivar';
+                
+                document.getElementById('statusMessage').textContent = '¿Estás seguro de que quieres ' + action + ' al usuario ' + username + '?';
+                document.getElementById('statusConfirmBtn').textContent = isActive ? 'Suspender' : 'Reactivar';
+                document.getElementById('statusForm').action = `/admin/usuarios/${userId}/toggle-status`;
+                
+                new bootstrap.Modal(document.getElementById('statusModal')).show();
+            });
+        });
+    });
+    </script>
+</div>
+</body>
+</html>

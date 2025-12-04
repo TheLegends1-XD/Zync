@@ -1,0 +1,30 @@
+/* Additional CSS fixes for layout issues */
+
+img, video, iframe {
+    max-width: 100%;
+    height: auto;
+    display: block;
+}
+
+.container, .container-fluid {
+    max-width: 100% !important;
+    overflow-x: hidden;
+}
+
+.row {
+    margin-right: 0;
+    margin-left: 0;
+    overflow-x: hidden;
+}
+
+.col-lg-4, .col-lg-8, .col-md-6 {
+    padding-right: 15px;
+    padding-left: 15px;
+    overflow-wrap: break-word;
+    word-wrap: break-word;
+    hyphens: auto;
+}
+
+body {
+    overflow-x: hidden;
+}
